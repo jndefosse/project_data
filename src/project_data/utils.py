@@ -36,11 +36,20 @@ def summary_by(group_col: pd.Series, target_col: pd.Series) -> pd.DataFrame:
 
 
 class DatasetExplorer:
-    def __init__(self, raw_data: pd.DataFrame):
-        self._raw_data = raw_data
+    def __init__(self, raw_data: pd.DataFrame = None, filename: str | None = None):
+        if raw_data is None:
+            if filename is None:
+                raise ValueError("Bad init, no parameter entered")
+            else:
+                self._raw_data = pd.read_csv("f.csv")
 
-        if self._raw_data.empty:
-            raise ValueError("raw_data is an emptu DataFrame")
+                if self._raw_data.empty:
+                    raise ValueError("raw_data is an emptu DataFrame")
+        else:
+            self._raw_data = raw_data
+
+            if self._raw_data.empty:
+                raise ValueError("raw_data is an emptu DataFrame")
 
     @property
     def raw_data(self) -> pd.DataFrame:
