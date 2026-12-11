@@ -88,3 +88,6 @@ class DatasetExplorer:
 
     def correlation_heatmap(self, output_path: str) -> None:
         print("")
+
+    def clean_dataframe(self) -> None:
+        self._raw_data = clean_dataframe(self._raw_data)
