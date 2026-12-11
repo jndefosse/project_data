@@ -88,3 +88,6 @@ class DatasetExplorer:
 
     def correlation_heatmap(self, output_path: str) -> None:
         print("")
+
+    def group_by(self, col: str) -> pd.DataFrame:
+        return self._raw_data.groupby(col)
