@@ -41,7 +41,7 @@ class DatasetExplorer:
             if filename is None:
                 raise ValueError("Bad init, no parameter entered")
             else:
-                self._raw_data = pd.read_csv("f.csv")
+                self._raw_data = pd.read_csv(filename)
 
                 if self._raw_data.empty:
                     raise ValueError("raw_data is an emptu DataFrame")
