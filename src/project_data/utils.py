@@ -160,9 +160,11 @@ class DatasetExplorer:
 
     # --- Résumés ---
     def key_figures(self, target: str, id_col: str | None = None) -> pd.DataFrame:
-        return self.key_figures(self.raw_data, target=target, id_col=id_col)
-    
-    def key_figures_data(self, data: pd.DataFrame, target: str, id_col: str | None = None) -> pd.DataFrame:
+        return self.key_figures_data(self.raw_data, target=target, id_col=id_col)
+
+    def key_figures_data(
+        self, data: pd.DataFrame, target: str, id_col: str | None = None
+    ) -> pd.DataFrame:
         """Résume le jeu de données et une colonne numérique dans un tableau.
 
         Args:
