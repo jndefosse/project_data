@@ -159,8 +159,10 @@ class DatasetExplorer:
         self._raw_data[new_col] = text_to_number(self._raw_data[col])
 
     # --- Résumés ---
-
     def key_figures(self, target: str, id_col: str | None = None) -> pd.DataFrame:
+        return self.key_figures(self.raw_data, target=target, id_col=id_col)
+    
+    def key_figures_data(self, data: pd.DataFrame, target: str, id_col: str | None = None) -> pd.DataFrame:
         """Résume le jeu de données et une colonne numérique dans un tableau.
 
         Args:
@@ -170,18 +172,18 @@ class DatasetExplorer:
         Returns:
             Un DataFrame à deux colonnes : "Indicateur" et "Valeur".
         """
-        check_columns(self._raw_data, [target])
-        values = self._raw_data[target]
-        nb_rows, nb_cols = self.raw_data.shape
+        check_columns(data, [target])
+        values = data[target]
+        nb_rows, nb_cols = data.shape
 
         indicators = ["Lignes x colonnes", "Valeurs manquantes"]
         results = [f"{nb_rows} x {nb_cols}", int(self.raw_data.isna().sum().sum())]
 
         # On ajoute le nombre d'individus seulement si on connaît la colonne
         if id_col is not None:
-            check_columns(self._raw_data, [id_col])
+            check_columns(data, [id_col])
             indicators.append("Individus distincts")
-            results.append(self._raw_data[id_col].nunique())
+            results.append(data[id_col].nunique())
 
         indicators += [
             f"{target} : moyenne",
@@ -453,7 +455,7 @@ def grouped_bars(
     data: pd.DataFrame,
     x: str,
     y: str,
-    hue: str,
+    hue: str | None,
     title: str,
     xlabel: str,
     ylabel: str,
