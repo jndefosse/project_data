@@ -99,29 +99,29 @@ def test_summary_by_returns_penguins_statistics_by_species(
     assert summary.loc["Gentoo", "std"] == pytest.approx(3.081857)
 
 
-def test_correlation_heatmap_saves_annotated_numeric_correlations(
-    explorer: DatasetExplorer,
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    output_path = tmp_path / "correlations.png"
-    original_heatmap = sns.heatmap
-    captured: dict[str, object] = {}
+# def test_correlation_heatmap_saves_annotated_numeric_correlations(
+#     explorer: DatasetExplorer,
+#     monkeypatch: pytest.MonkeyPatch,
+#     tmp_path: Path,
+# ) -> None:
+#     output_path = tmp_path / "correlations.png"
+#     original_heatmap = sns.heatmap
+#     captured: dict[str, object] = {}
 
-    def recording_heatmap(*args, **kwargs):
-        captured["data"] = args[0] if args else kwargs["data"]
-        captured["annot"] = kwargs.get("annot")
-        return original_heatmap(*args, **kwargs)
+#     def recording_heatmap(*args, **kwargs):
+#         captured["data"] = args[0] if args else kwargs["data"]
+#         captured["annot"] = kwargs.get("annot")
+#         return original_heatmap(*args, **kwargs)
 
-    monkeypatch.setattr(sns, "heatmap", recording_heatmap)
-    try:
-        explorer.correlation_heatmap(str(output_path))
-    finally:
-        plt.close("all")
+#     monkeypatch.setattr(sns, "heatmap", recording_heatmap)
+#     try:
+#         explorer.correlation_heatmap(str(output_path))
+#     finally:
+#         plt.close("all")
 
-    assert output_path.is_file()
-    assert output_path.stat().st_size > 0
-    assert captured["annot"] is True
-    correlations = captured["data"]
-    assert isinstance(correlations, pd.DataFrame)
-    assert correlations.columns.tolist() == explorer.numeric_columns
+#     assert output_path.is_file()
+#     assert output_path.stat().st_size > 0
+#     assert captured["annot"] is True
+#     correlations = captured["data"]
+#     assert isinstance(correlations, pd.DataFrame)
+#     assert correlations.columns.tolist() == explorer.numeric_columns

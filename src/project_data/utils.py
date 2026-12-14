@@ -83,6 +83,11 @@ class DatasetExplorer:
         )
         return (outlier_bounds[0], outlier_bounds[1])
 
+    def remove_outliers_bounds(self, col: str):
+        mask = detect_outliers_iqr(self._raw_data[col].to_numpy())
+        print(mask)
+        self._raw_data = self._raw_data[~mask]
+
     def summary_by(self, group_col: str, target_col: str) -> pd.DataFrame:
         return summary_by(self._raw_data[group_col], self._raw_data[target_col])
 
@@ -91,3 +96,6 @@ class DatasetExplorer:
 
     def group_by(self, col: str) -> pd.DataFrame:
         return self._raw_data.groupby(col)
+
+    def clean_dataframe(self) -> None:
+        self._raw_data = clean_dataframe(self._raw_data)
