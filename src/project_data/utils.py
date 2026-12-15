@@ -422,6 +422,37 @@ def points_by_panel(
     return grid
 
 
+def scatter(
+    data: pd.DataFrame,
+    x: str,
+    y: str,
+    hue: str,
+    title: str,
+    xlabel: str,
+    ylabel: str,
+):
+    """Un petit graphique par valeur de `col`, une couleur par groupe `hue`.
+
+    Args:
+        data: le DataFrame à tracer.
+        x: colonne de l'axe horizontal.
+        y: colonne numérique moyennée.
+        hue: colonne des groupes (une couleur chacun).
+        col: colonne qui crée un panneau par valeur.
+        title: titre général.
+        xlabel: nom de l'axe horizontal.
+        ylabel: nom de l'axe vertical.
+
+    Returns:
+        L'objet FacetGrid créé par seaborn.
+    """
+    grid = sns.scatterplot(data=data, x=x, y=y, hue=hue)
+    # grid.set_axis_labels(xlabel, ylabel)
+    # grid.set_titles("{col_name}")
+    grid.figure.suptitle(title, y=1.05)
+    return grid
+
+
 def horizontal_bars(
     table: pd.DataFrame, value: str, hue: str, title: str, xlabel: str, ylabel: str
 ):
