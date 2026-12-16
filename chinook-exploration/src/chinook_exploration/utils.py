@@ -83,5 +83,5 @@ def missing_report(df: pd.DataFrame) -> pd.DataFrame:
 
 def enrich_tracks(df_tracks: pd.DataFrame) -> pd.DataFrame:
     df_tracks["duration_min"] = df_tracks["Milliseconds"] / 60000        
-    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(lambda x: "Video" if x == 1 else "Audio")
+    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(lambda x: "Video" if x == 3 else "Audio")
     return df_tracks
