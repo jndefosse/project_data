@@ -1,11 +1,19 @@
+"""Outils d'exploration de la base Chinook avec SQLite et pandas."""
+
 from contextlib import closing
 from pathlib import Path
 import sqlite3
 import pandas as pd
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
 class SQLiteExplorer:
+    """Explore une base SQLite en lecture seule."""
+
     def __init__(self, db_path: str | Path):
+        """Initialise l'explorateur avec le chemin de la base."""
         try:
             if isinstance(db_path, Path):
                 path = db_path
@@ -20,6 +28,7 @@ class SQLiteExplorer:
             print(err)
 
     def list_tables(self) -> list[str]:
+        """Retourne les tables disponibles sous forme de tuples."""
         my_query = """
             SELECT name
             FROM sqlite_master
@@ -34,6 +43,10 @@ class SQLiteExplorer:
         return tables
 
     def table_info(self, table_name: str) -> pd.DataFrame:
+<<<<<<< HEAD
+=======
+        """Retourne les informations sur les colonnes d'une table."""
+>>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
         if (table_name,) in self.list_tables():
             my_query = f"PRAGMA table_info({table_name})"
 
@@ -47,6 +60,7 @@ class SQLiteExplorer:
             raise ValueError("Cette table n'existe pas")
 
     def query_df(self, query: str, params: tuple | dict | None = None) -> pd.DataFrame:
+        """Exécute une requête SQL et retourne un DataFrame."""
         with closing(sqlite3.connect(self._uri, uri=True)) as conn:
             result = pd.read_sql_query(
                 query,
@@ -56,12 +70,17 @@ class SQLiteExplorer:
         return result
 
     def grouped_summary(self, df, group_col, target_col) -> pd.DataFrame:
+        """Calcule le nombre, la somme, la moyenne, la médiane et l'écart-type."""
         return df.groupby(group_col)[target_col].agg(
             ["count", "sum", "mean", "median", "std"]
         )
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
 def missing_report(df: pd.DataFrame) -> pd.DataFrame:
+    """Rapporte les colonnes contenant des valeurs manquantes et leurs taux."""
     missing_data = pd.DataFrame(
         {
             "col_name": df.isna().sum().index.tolist(),
@@ -78,12 +97,10 @@ def missing_report(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def enrich_tracks(df_tracks: pd.DataFrame) -> pd.DataFrame:
+    """Ajoute la durée en minutes et une catégorie média aux pistes."""
     df_tracks["duration_min"] = df_tracks["Milliseconds"] / 60000
-    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(
-        lambda x: "Video" if x == 1 else "Audio"
-    )
+    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(lambda x: "Video" if x == 3 else "Audio")
     return df_tracks
-
 
 def get_playlist_summary(explorer: SQLiteExplorer) -> pd.DataFrame:
     query = """
