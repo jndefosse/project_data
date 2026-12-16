@@ -101,13 +101,14 @@ def get_playlist_summary(explorer: SQLiteExplorer) -> pd.DataFrame:
     """Compte les pistes et la durée par playlist en groupant par PlaylistId"""
     query = """
         SELECT
-            p.PlaylistId,
+            p.PlaylistId, p.Name as name,
             COUNT(pt.TrackId) AS track_count,
             COALESCE(SUM(t.Milliseconds), 0) AS duration_ms
         FROM Playlist p
         LEFT JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId
         LEFT JOIN Track t ON t.TrackId = pt.TrackId
         GROUP BY p.PlaylistId
+        ORDER BY track_count DESC
     """
 
     return explorer.query_df(query)
