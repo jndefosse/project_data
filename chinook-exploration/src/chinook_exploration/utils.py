@@ -121,7 +121,7 @@ def export_tables_to_sqlite(explorer: SQLiteExplorer, output_path: str | Path) -
         raise ValueError("Le fichier source ne peut pas être écrasé")
 
     with closing(sqlite3.connect(destination)) as connection:
-        for (table_name,) in explorer.list_tables():
+        for table_name in explorer.list_tables():
             escaped_name = table_name.replace('"', '""')
             table = explorer.query_df(f'SELECT * FROM "{escaped_name}"')
             table.to_sql(table_name, connection, if_exists="replace", index=False)
