@@ -5,10 +5,7 @@ from pathlib import Path
 import sqlite3
 import pandas as pd
 
-<<<<<<< HEAD
 
-=======
->>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
 class SQLiteExplorer:
     """Explore une base SQLite en lecture seule."""
 
@@ -43,10 +40,6 @@ class SQLiteExplorer:
         return tables
 
     def table_info(self, table_name: str) -> pd.DataFrame:
-<<<<<<< HEAD
-=======
-        """Retourne les informations sur les colonnes d'une table."""
->>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
         if (table_name,) in self.list_tables():
             my_query = f"PRAGMA table_info({table_name})"
 
@@ -75,10 +68,7 @@ class SQLiteExplorer:
             ["count", "sum", "mean", "median", "std"]
         )
 
-<<<<<<< HEAD
 
-=======
->>>>>>> 86c4567ea314a0493341b09ff5c47eba203f4fd0
 def missing_report(df: pd.DataFrame) -> pd.DataFrame:
     """Rapporte les colonnes contenant des valeurs manquantes et leurs taux."""
     missing_data = pd.DataFrame(
@@ -99,10 +89,14 @@ def missing_report(df: pd.DataFrame) -> pd.DataFrame:
 def enrich_tracks(df_tracks: pd.DataFrame) -> pd.DataFrame:
     """Ajoute la durée en minutes et une catégorie média aux pistes."""
     df_tracks["duration_min"] = df_tracks["Milliseconds"] / 60000
-    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(lambda x: "Video" if x == 3 else "Audio")
+    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(
+        lambda x: "Video" if x == 3 else "Audio"
+    )
     return df_tracks
 
+
 def get_playlist_summary(explorer: SQLiteExplorer) -> pd.DataFrame:
+    """Compte les pistes et la durée par playlist en groupant par PlaylistId"""
     query = """
         SELECT
             p.PlaylistId,
