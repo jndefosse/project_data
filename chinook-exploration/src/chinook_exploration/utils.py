@@ -3,8 +3,6 @@ from pathlib import Path
 import sqlite3
 import pandas as pd
 
-# with closing(sqlite3.connect(READ_ONLY_URI, uri=True)) as conn:
-
 
 class SQLiteExplorer:
     def __init__(self, db_path: str | Path):
@@ -36,9 +34,6 @@ class SQLiteExplorer:
         return tables
 
     def table_info(self, table_name: str) -> pd.DataFrame:
-        print(table_name)
-        print(type(self.list_tables()[0]))
-
         if (table_name,) in self.list_tables():
             my_query = f"PRAGMA table_info({table_name})"
 
@@ -65,7 +60,7 @@ class SQLiteExplorer:
             ["count", "sum", "mean", "median", "std"]
         )
 
-    
+
 def missing_report(df: pd.DataFrame) -> pd.DataFrame:
     missing_data = pd.DataFrame(
         {
@@ -81,7 +76,25 @@ def missing_report(df: pd.DataFrame) -> pd.DataFrame:
 
     return missing_data.sort_values(["missing_count"], ascending=False)
 
+
 def enrich_tracks(df_tracks: pd.DataFrame) -> pd.DataFrame:
-    df_tracks["duration_min"] = df_tracks["Milliseconds"] / 60000        
-    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(lambda x: "Video" if x == 1 else "Audio")
+    df_tracks["duration_min"] = df_tracks["Milliseconds"] / 60000
+    df_tracks["media_category"] = df_tracks["MediaTypeId"].map(
+        lambda x: "Video" if x == 1 else "Audio"
+    )
     return df_tracks
+
+
+def get_playlist_summary(explorer: SQLiteExplorer) -> pd.DataFrame:
+    query = """
+        SELECT
+            p.PlaylistId,
+            COUNT(pt.TrackId) AS track_count,
+            COALESCE(SUM(t.Milliseconds), 0) AS duration_ms
+        FROM Playlist p
+        LEFT JOIN PlaylistTrack pt ON pt.PlaylistId = p.PlaylistId
+        LEFT JOIN Track t ON t.TrackId = pt.TrackId
+        GROUP BY p.PlaylistId
+    """
+
+    return explorer.query_df(query)
