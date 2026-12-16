@@ -19,7 +19,8 @@ class SQLiteExplorer:
                 path = Path(db_path)
 
             if path.exists():
-                self._uri = f"{(path).resolve().as_uri()}?mode=ro"
+                self._db_path = path.resolve()
+                self._uri = f"{self._db_path.as_uri()}?mode=ro"
             else:
                 raise (OSError("File not found"))
         except (OSError, RuntimeError) as err:
@@ -110,3 +111,16 @@ def get_playlist_summary(explorer: SQLiteExplorer) -> pd.DataFrame:
     """
 
     return explorer.query_df(query)
+
+
+def export_tables_to_sqlite(explorer: SQLiteExplorer, output_path: str | Path) -> None:
+    """Exporte les tables de l'explorateur vers une autre base SQLite."""
+    destination = Path(output_path).resolve()
+    if destination == explorer._db_path:
+        raise ValueError("Le fichier source ne peut pas être écrasé")
+
+    with closing(sqlite3.connect(destination)) as connection:
+        for (table_name,) in explorer.list_tables():
+            escaped_name = table_name.replace('"', '""')
+            table = explorer.query_df(f'SELECT * FROM "{escaped_name}"')
+            table.to_sql(table_name, connection, if_exists="replace", index=False)
