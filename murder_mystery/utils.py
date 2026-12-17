@@ -14,15 +14,14 @@ Recommandations Module 1.3 :
       ``check_solution()`` uniquement.
 """
 
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pandas as pd
 from sqlalchemy.engine import Engine
 from sqlalchemy.sql.base import Executable
 from sqlmodel import create_engine, inspect
-
-# TODO: Importer `sqlite3`, `contextlib.closing`, `sqlalchemy.inspect` et
-#       `sqlmodel.create_engine` lorsque vous implémenterez les méthodes ci-dessous.
 
 _LOCAL_DB_PATH = Path(__file__).resolve().parent / "sql-murder-mystery.db"
 DEFAULT_DB_PATH = (
@@ -71,18 +70,26 @@ class MurderMysteryExplorer:
 def check_solution(
     suspect_name: str,
     db_path: Path | str = DEFAULT_DB_PATH,
-) -> str:
+) -> str | None :
     """Teste un suspect via le trigger ``check_solution`` sur une copie en mémoire.
 
     La base source doit être ouverte en lecture seule, clonée vers ``:memory:``
     via ``src_conn.backup(mem_conn)``, puis interrogée après un ``INSERT`` paramétré
     dans ``solution`` afin de ne jamais modifier le fichier ``.db`` sur disque.
     """
-    # TODO:
-    # 1. Résoudre `db_path` et lever `FileNotFoundError` s'il n'existe pas.
-    # 2. Ouvrir `src_conn` en `?mode=ro` (`uri=True`) et `mem_conn` sur `":memory:"`
-    #    avec `contextlib.closing(...)`.
-    # 3. Cloner avec `src_conn.backup(mem_conn)`.
-    # 4. Exécuter `INSERT INTO solution (user, value) VALUES (1, ?)` avec `(suspect_name,)`.
-    # 5. Lire et retourner le message résultant dans `SELECT value FROM solution`.
-    raise NotImplementedError("TODO: implémenter `check_solution`")
+    
+    db_path = Path(db_path).resolve()
+    if not db_path.is_file():
+        raise FileNotFoundError(f"Base SQLite introuvable : {db_path}")
+    with closing(sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)) as src_conn:
+        with closing(sqlite3.connect(":memory:")) as mem_conn:
+            src_conn.backup(mem_conn)
+            cursor = mem_conn.cursor()
+            cursor.execute(
+                "INSERT INTO solution (user, value) VALUES (1, ?)",
+                (suspect_name,),
+            )
+            cursor.execute("SELECT value FROM solution")
+            result = cursor.fetchone()
+
+    return result[0] if result else None

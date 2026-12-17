@@ -20,6 +20,8 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
+from murder_mystery.utils import check_solution
+
 # TODO: Importer progressivement vos modules et outils de test selon les besoins :
 #   from sqlalchemy import case
 #   from sqlalchemy.exc import OperationalError
@@ -93,11 +95,11 @@ def test_explorer_read_only_and_allowlist(mini_db_path: Path) -> None:
 
 def test_check_solution_does_not_mutate_source(mini_db_path: Path) -> None:
     """Vérifie `check_solution()` sur `mini_db_path` et l'absence d'écriture disque."""
-    # TODO:
-    # 1. Vérifier `check_solution("Alice", mini_db_path) == "OK"`.
-    # 2. Vérifier `check_solution("Bob", mini_db_path) == "NOPE"`.
-    # 3. Vérifier que `explorer.query_df(select(Solution))` sur `mini_db_path` reste vide.
-    pytest.skip("TODO: implémenter `test_check_solution_does_not_mutate_source`")
+    assert check_solution("Alice", mini_db_path) == "OK"
+    assert check_solution("Bob", mini_db_path) == "NOPE"
+
+    with sqlite3.connect(mini_db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM solution").fetchone() == (0,)
 
 
 def test_missing_db_raises_file_not_found(tmp_path: Path) -> None:

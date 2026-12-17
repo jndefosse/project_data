@@ -25,7 +25,7 @@ Piste d'exploration :
     ``explorer.table_info("<nom_table>")`` pour relever les colonnes exactes.
 """
 
-from sqlmodel import Field, SQLModel, Relationship
+from sqlmodel import Field, Relationship, SQLModel
 
 # TODO: Importer `Relationship` depuis `sqlmodel` dès que vous ajoutez des liens
 #       entre vos tables (`from sqlmodel import Field, Relationship, SQLModel`).
