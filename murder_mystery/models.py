@@ -150,6 +150,7 @@ class Interview(SQLModel, table= True):
     
     __tablename__ = "interview"
      
+    rowid: int | None = Field(default=None, primary_key=True)
     person_id: int | None = Field(default=None, foreign_key="person.id")
     transcript: str
     
@@ -159,6 +160,7 @@ class GetFitNowCheckIn(SQLModel, table= True):
     
     __tablename__ = "get_fit_now_check_in"
     
+    rowid: int | None = Field(default=None, primary_key=True)
     membership_id: str | None = Field(default=None, foreign_key="get_fit_now_member.id")
     check_in_date: int
     check_in_time: int
@@ -170,6 +172,7 @@ class FacebookEventCheckin(SQLModel, table= True):
     
     __tablename__ = "facebook_event_checkin"
     
+    rowid: int | None = Field(default=None, primary_key=True)
     person_id: int | None = Field(default=None, foreign_key="person.id")
     event_id: int
     event_name: str
@@ -188,5 +191,6 @@ class Solution(SQLModel, table= True):
     
     __tablename__ = "solution"
     
+    rowid: int | None = Field(default=None, primary_key=True)
     user: int
     value: str

@@ -66,10 +66,6 @@ class MurderMysteryExplorer:
         if table_name not in self.list_tables(): raise ValueError("Table not exist")
         df = pd.DataFrame(inspect(self.get_engine()).get_columns(table_name))
         return df.drop(columns=["default"])
-        # TODO: Vérifier `if table_name not in self.list_tables(): raise ValueError(...)`,
-        #       puis lire `inspect(self.get_engine()).get_columns(table_name)` et
-        #       construire un `DataFrame` (`name`, `type`, `nullable`, `primary_key`).
-        raise NotImplementedError("TODO: implémenter `table_info`")
     
 
 def check_solution(
