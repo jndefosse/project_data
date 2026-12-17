@@ -25,7 +25,7 @@ Piste d'exploration :
     ``explorer.table_info("<nom_table>")`` pour relever les colonnes exactes.
 """
 
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, SQLModel, Relationship
 
 # TODO: Importer `Relationship` depuis `sqlmodel` dès que vous ajoutez des liens
 #       entre vos tables (`from sqlmodel import Field, Relationship, SQLModel`).
@@ -61,7 +61,32 @@ class CrimeSceneReport(SQLModel, table=True):
 #    - Attention : la clé primaire `ssn` est une chaîne (`str = Field(primary_key=True)`).
 #    - Relation inverse : `persons: list["Person"] = Relationship(back_populates="income")`.
 
+class DriversLicense(SQLModel, table= True):
+    
+    __tablename__ = "drivers_license"
+    
+    id: int | None = Field(default=None, primary_key=True)
+    age: int
+    height: int
+    eye_color: str
+    hair_color: str
+    gender: str
+    plate_number: str
+    car_make: str
+    car_model: str
+    
+    persons: list[Person] = Relationship(back_populates="license")
 
+
+class Income(SQLModel, table= True):
+    
+    __tablename__ = "income"
+    
+    ssn: str = Field(primary_key=True)
+    annual_income: str
+        
+    persons: list[Person] = Relationship(back_populates="income")
+    
 # ---------------------------------------------------------------------------
 # TODO (4/9) : Table centrale `Person` (`__tablename__ = "person"`)
 # ---------------------------------------------------------------------------
@@ -71,6 +96,24 @@ class CrimeSceneReport(SQLModel, table=True):
 #   `license_id` / `ssn` absent de la table cible ? Pensez à `| None = Field(default=None, ...)`.
 # - Relations 0..1 : `license: DriversLicense | None`, `income: Income | None`.
 # - Relations 1-N (`list[...]`) vers `Interview`, `GetFitNowMember`, `FacebookEventCheckin`.
+
+class Person(SQLModel, table= True):
+    
+    __tablename__ = "person"
+    
+    id: int | None = Field(default=None, primary_key=True)
+    name: str
+    license_id: int | None = Field(default=None, foreign_key="drivers_license.id")
+    address_number: str
+    address_street_name: str
+    ssn: str | None = Field(default=None, foreign_key="income.ssn")
+    
+    license: DriversLicense | None = Relationship(back_populates="persons")
+    income: Income | None = Relationship(back_populates="persons")
+    
+    interviews: list[Interview] = Relationship(back_populates="person")
+    get_fit_now_members: list[GetFitNowMember] = Relationship(back_populates="person")
+    facebook_event_checkins: list[FacebookEventCheckin] = Relationship(back_populates="person")
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +133,50 @@ class CrimeSceneReport(SQLModel, table=True):
 # 8. `FacebookEventCheckin` (`__tablename__ = "facebook_event_checkin"`) -> sans PK -> `rowid`.
 #    - `person_id` référence `person.id` ; `date` entière (AAAAMMJJ).
 
+class GetFitNowMember(SQLModel, table= True):
+    
+    __tablename__ = "get_fit_now_member"
+     
+    id: str | None = Field(default=None, primary_key=True)
+    person_id: int | None = Field(default=None, foreign_key="person.id")
+    name: str
+    membership_start_date: int
+    membership_status: str
+    
+    person: Person | None = Relationship(back_populates="get_fit_now_members")
+    check_ins: list[GetFitNowCheckIn] = Relationship(back_populates="membership")
+    
+class Interview(SQLModel, table= True):
+    
+    __tablename__ = "interview"
+     
+    person_id: int | None = Field(default=None, foreign_key="person.id")
+    transcript: str
+    
+    person: Person | None = Relationship(back_populates="interviews")
+    
+class GetFitNowCheckIn(SQLModel, table= True):
+    
+    __tablename__ = "get_fit_now_check_in"
+    
+    membership_id: str | None = Field(default=None, foreign_key="get_fit_now_member.id")
+    check_in_date: int
+    check_in_time: int
+    check_out_time: int
+    
+    membership: GetFitNowMember = Relationship(back_populates="check_ins")
+    
+class FacebookEventCheckin(SQLModel, table= True):
+    
+    __tablename__ = "facebook_event_checkin"
+    
+    person_id: int | None = Field(default=None, foreign_key="person.id")
+    event_id: int
+    event_name: str
+    date: int
+    
+    person: Person | None = Relationship(back_populates="facebook_event_checkins")
+    
 
 # ---------------------------------------------------------------------------
 # TODO (9/9) : Table spéciale de validation `Solution` (`__tablename__ = "solution"`)
@@ -97,3 +184,9 @@ class CrimeSceneReport(SQLModel, table=True):
 # - Sans PK explicite -> mapper `rowid` + colonnes `user: int` et `value: str`.
 # - Rappel : ne jamais écrire dedans sur le fichier `.db` d'origine (utiliser
 #   `check_solution()` sur copie `:memory:` ou une base de test isolée).
+class Solution(SQLModel, table= True):
+    
+    __tablename__ = "solution"
+    
+    user: int
+    value: str

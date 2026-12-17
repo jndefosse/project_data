@@ -19,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy.engine import Engine
 from sqlalchemy.sql.base import Executable
+from sqlmodel import create_engine, inspect
 
 # TODO: Importer `sqlite3`, `contextlib.closing`, `sqlalchemy.inspect` et
 #       `sqlmodel.create_engine` lorsque vous implémenterez les méthodes ci-dessous.
@@ -48,29 +49,28 @@ class MurderMysteryExplorer:
 
     def get_engine(self) -> Engine:
         """Retourne un ``Engine`` SQLModel configuré en lecture seule."""
-        # TODO: Appeler `create_engine(self.sqlmodel_url, connect_args={"uri": True})`.
-        # Question : Que se passe-t-il si on omet `connect_args={"uri": True}` ?
-        raise NotImplementedError("TODO: implémenter `get_engine`")
+        return create_engine(self.sqlmodel_url, connect_args={"uri": True})
 
     def query_df(self, statement: Executable) -> pd.DataFrame:
         """Exécute un statement ``SQLModel`` (``select(...)``) et retourne un ``DataFrame``."""
-        # TODO: Ouvrir une connexion via `with self.get_engine().connect() as conn:`,
-        #       puis retourner `pd.read_sql_query(statement, conn)`.
-        raise NotImplementedError("TODO: implémenter `query_df`")
+        with self.get_engine().connect() as conn:
+            result = pd.read_sql_query(statement, conn)
+        return result
 
     def list_tables(self) -> list[str]:
         """Liste les tables métier de la base (hors tables internes ``sqlite_%``)."""
-        # TODO: Utiliser `inspect(self.get_engine()).get_table_names()`,
-        #       filtrer `not name.startswith("sqlite_")` et trier la liste.
-        raise NotImplementedError("TODO: implémenter `list_tables`")
+        return inspect(self.get_engine()).get_table_names()
 
     def table_info(self, table_name: str) -> pd.DataFrame:
         """Retourne les colonnes d'une table après validation par liste blanche."""
+        if table_name not in self.list_tables(): raise ValueError("Table not exist")
+        df = pd.DataFrame(inspect(self.get_engine()).get_columns(table_name))
+        return df.drop(columns=["default"])
         # TODO: Vérifier `if table_name not in self.list_tables(): raise ValueError(...)`,
         #       puis lire `inspect(self.get_engine()).get_columns(table_name)` et
         #       construire un `DataFrame` (`name`, `type`, `nullable`, `primary_key`).
         raise NotImplementedError("TODO: implémenter `table_info`")
-
+    
 
 def check_solution(
     suspect_name: str,
